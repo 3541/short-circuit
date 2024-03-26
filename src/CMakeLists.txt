@@ -15,6 +15,10 @@ function(sc_target target)
     target_add_flag_cxx("${target}" "fdiagnostics-color=always" FALSE FALSE)
     target_add_flag_cxx("${target}" "Wno-shadow" FALSE FALSE)
 
+    if (CMAKE_CXX_COMPILER_ID STREQUAL GNU)
+        target_add_flag_cxx("${target}" "fno-module-lazy" FALSE FALSE)
+    endif()
+
     if (CMAKE_BUILD_TYPE STREQUAL "Debug")
         target_add_sanitizers("${target}" TRUE MODULES)
     else()
