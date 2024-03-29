@@ -16,15 +16,23 @@ module;
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <type_traits>
+#include <variant>
 
 #include <a3/log.h>
 #include <a3/util.h>
 
+#include "sc/lib/fwd.hh"
+
 export module sc.lib.error;
 
+import sc.lib.concepts;
+import sc.lib.nonnull;
 import sc.lib.stream;
 
-namespace sc::lib::error {
+namespace sc::lib {
+
+namespace error {
 
 [[noreturn]] void must_fail(std::string const& msg, std::source_location loc) noexcept;
 
@@ -65,4 +73,83 @@ std::expected<std::make_unsigned_t<T>, std::error_code> sys(T value) {
     return static_cast<std::make_unsigned_t<T>>(value);
 }
 
-} // namespace sc::lib::error
+} // namespace error
+
+export struct Error {
+public:
+    virtual ~Error() = default;
+
+    virtual std::ostream& display(std::ostream&) const = 0;
+    virtual Box<Error>    box() &&                     = 0;
+
+    operator Box<Error>() &&;
+
+    friend std::ostream& operator<<(std::ostream&, Error const&);
+};
+
+export template <typename T>
+struct ErrorBase : public Error {
+public:
+    Box<Error> box() && final;
+};
+
+template <typename T>
+Box<Error> ErrorBase<T>::box() && {
+    return make_box<T>(std::move(static_cast<T&>(*this)));
+}
+
+export template <std::derived_from<Error>... E>
+struct Errors : public ErrorBase<Errors<E...>> {
+private:
+    std::variant<E...> m_value;
+
+public:
+    // Clang ICEs if this is out of line...
+    template <AnyOf<E...> T>
+    Errors(T error) noexcept(std::is_nothrow_move_constructible_v<T>) : m_value{std::move(error)} {}
+
+    std::ostream& display(std::ostream&) const final;
+};
+
+template <std::derived_from<Error>... E>
+std::ostream& Errors<E...>::display(std::ostream& stream) const {
+    return std::visit([&](const auto& error) -> std::ostream& { return error.display(stream); },
+                      m_value);
+}
+
+export template <typename T>
+struct WithContext : public ErrorBase<WithContext<T>> {
+private:
+    T                    m_error;
+    std::source_location m_loc;
+    std::string          m_context;
+
+public:
+    WithContext(T error, std::string context = "",
+                std::source_location loc = std::source_location::current());
+
+    std::ostream& display(std::ostream&) const final;
+};
+
+template <typename T>
+WithContext<T>::WithContext(T error, std::string context, std::source_location loc) :
+    m_error{std::move(error)}, m_loc{loc}, m_context{std::move(context)} {}
+
+template <typename T>
+std::ostream& WithContext<T>::display(std::ostream& stream) const {
+    return stream << "[" << m_loc.function_name() << " @ " << m_loc.file_name() << " "
+                  << m_loc.line() << ":" << m_loc.column() << "] " << m_context << ": "
+                  << stream_view(m_error);
+}
+
+export template <typename T>
+WithContext<T> with_context(T&& error, std::string context) {
+    return WithContext<T>{SC_FWD(error), std::move(context)};
+}
+
+export template <typename T>
+decltype(auto) with_context(T&& error) {
+    return SC_FWD(error);
+}
+
+} // namespace sc::lib

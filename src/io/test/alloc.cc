@@ -10,7 +10,7 @@ namespace sc::io::test {
 
 using namespace testing;
 
-TEST(Alloc, basic) {
+TEST(alloc, basic) {
     auto& victim = Allocator::the();
 
     std::size_t expected_count;

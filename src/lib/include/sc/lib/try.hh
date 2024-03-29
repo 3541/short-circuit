@@ -10,59 +10,21 @@
 #pragma once
 
 #include <expected>
-#include <ostream>
-#include <source_location>
-#include <string>
 
 #include "sc/lib/fwd.hh"
 
+import sc.lib.error;
 import sc.lib.stream;
 
-namespace sc::lib {
-
-template <typename T>
-struct WithContext {
-private:
-    T                    m_error;
-    std::source_location m_loc;
-    std::string          m_context;
-
-public:
-    WithContext(T error, std::string context,
-                std::source_location loc = std::source_location::current());
-
-    friend std::ostream& operator<<(std::ostream& stream, WithContext const& error) {
-        return stream << "[" << error.m_loc.function_name() << " @ " << error.m_loc.file_name()
-                      << " " << error.m_loc.line() << ":" << error.m_loc.column() << "] "
-                      << error.m_context << ": " << stream_view(error.m_error);
-    }
-};
-
-template <typename T>
-WithContext<T>::WithContext(T error, std::string context, std::source_location loc) :
-    m_error{std::move(error)}, m_loc{loc}, m_context{std::move(context)} {}
-
-template <typename T>
-WithContext<T> with_context(T&& error, std::string context) {
-    return WithContext<T>{SC_FWD(error), std::move(context)};
-}
-
-template <typename T>
-T with_context(T&& error) {
-    return SC_FWD(error);
-}
-
-} // namespace sc::lib
-
-#define SC_TRY_IMPL(E, RET, ...)                                        \
+#define SC_TRY_IMPL(E, RET, ...)                                                                   \
     ({                                                                                             \
         auto&& _tmp = (E);                                                                         \
         if (!_tmp)                                                                                 \
-            RET std::unexpected{                                                                \
+            RET std::unexpected{                                                                   \
                 ::sc::lib::with_context(SC_FWD(_tmp).error() __VA_OPT__(, ) __VA_ARGS__)};         \
-        SC_FWD(_tmp).value();                                                                      \
+        *SC_FWD(_tmp);                                                                             \
     })
 
-#define SC_TRY(E, ...) SC_TRY_IMPL(E, return, __VA_ARGS__)
-#define SC_CO_TRY(E, ...) SC_TRY_IMPL(E, co_return, __VA_ARGS__)
+#define SC_TRY(E, ...)        SC_TRY_IMPL(E, return, __VA_ARGS__)
+#define SC_CO_TRY(E, ...)     SC_TRY_IMPL(E, co_return, __VA_ARGS__)
 #define SC_CO_GEN_TRY(E, ...) SC_TRY_IMPL(E, co_yield, __VA_ARGS__)

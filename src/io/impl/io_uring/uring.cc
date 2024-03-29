@@ -20,8 +20,6 @@ module;
 
 #include <a3/log.h>
 
-#include "sc/lib/try.hh"
-
 module sc.io.impl.uring;
 
 import sc.io.alloc;
@@ -59,6 +57,8 @@ void Uring::buffer_flush() noexcept {
 }
 
 void Uring::pump(bool wait) noexcept {
+    A3_TRACE("Uring::pump()");
+
     buffer_flush();
 
     if (wait)
@@ -115,8 +115,10 @@ bool Uring::prep_immediate(std::invocable<::io_uring_sqe&> auto f, std::uint64_t
     return true;
 }
 
-co::Future<std::expected<void, Uring::Error>> Uring::nop() noexcept {
-    co_return (co_await prep<Sqe>(::io_uring_prep_nop)).result().transform([](auto const&) {});
+co::Future<std::expected<std::uint64_t, Uring::Error>> Uring::nop(std::uint64_t id) noexcept {
+    co_return (co_await prep<Sqe>(::io_uring_prep_nop)).result().transform([&](auto const&) {
+        return id;
+    });
 }
 
 co::Generator<std::expected<Socket, Uring::Error>> Uring::accept(SocketRef socket) noexcept {
@@ -188,11 +190,11 @@ Uring::close(std::pair<File::Descriptor, std::uint8_t> file) noexcept {
     return {};
 }
 
-std::ostream& operator<<(std::ostream& stream, Uring::Errors::RingFull) {
+std::ostream& Uring::Errors::RingFull::display(std::ostream& stream) const {
     return stream << "Submission queue full";
 }
 
-std::ostream& operator<<(std::ostream& stream, Uring::Errors::OutOfBuffers) {
+std::ostream& Uring::Errors::OutOfBuffers::display(std::ostream& stream) const {
     return stream << "Out of registered buffers";
 }
 

@@ -13,6 +13,7 @@ module;
 #include <cstdint>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 module sc.io.alloc;
 

@@ -1,0 +1,57 @@
+/*
+ * TCP -- Simple TCP transport protocol.
+ *
+ * Copyright (c) 2024, Alex O'Brien <3541@3541.website>
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
+ * the MPL was not distributed with this file, you can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+module;
+
+#include <expected>
+
+export module sc.net.transport.tcp;
+
+import sc.co.future;
+import sc.co.generator;
+import sc.io.buf;
+import sc.io.file;
+import sc.io.interface;
+import sc.lib.error;
+import sc.net.transport;
+
+export namespace sc::net {
+
+struct Tcp {
+private:
+    io::Socket m_socket;
+
+    explicit Tcp(io::Socket) noexcept;
+
+public:
+    struct Socket;
+    using Error = io::Interface::Error;
+
+    static co::Future<std::expected<Tcp, Error>> make(io::Interface&) noexcept;
+
+    co::Generator<std::expected<Socket, Error>> accept(io::Interface&) noexcept;
+};
+
+struct Tcp::Socket {
+private:
+    io::Socket m_socket;
+
+    friend Tcp;
+
+    explicit Socket(io::Socket);
+
+public:
+    using Error = io::Interface::Error;
+
+    co::Future<std::expected<io::Buf, Error>> recv(io::Interface&) noexcept;
+};
+
+static_assert(Transport<Tcp>);
+
+} // namespace sc::net

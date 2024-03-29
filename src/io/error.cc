@@ -23,8 +23,8 @@ RequestFailed RequestFailed::from_errno() noexcept {
     return RequestFailed{std::error_code{errno, std::system_category()}};
 }
 
-std::ostream& operator<<(std::ostream& stream, RequestFailed const& error) {
-    return stream << "Request failed: " << error.m_reason;
+std::ostream& RequestFailed::display(std::ostream& stream) const {
+    return stream << "Request failed: " << m_reason;
 }
 
 } // namespace sc::io

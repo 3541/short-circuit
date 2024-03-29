@@ -10,6 +10,7 @@
 module;
 
 #include <cinttypes>
+#include <ostream>
 #include <source_location>
 #include <string>
 
@@ -18,12 +19,16 @@ module;
 
 module sc.lib.error;
 
-namespace sc::lib::error {
+namespace sc::lib {
 
+namespace error {
 [[noreturn]] void must_fail(std::string const& msg, std::source_location loc) noexcept {
     A3_ERROR_F("[%s %" PRIuLEAST32 ":%" PRIuLEAST32 "] %s: %s", loc.file_name(), loc.line(),
                loc.column(), loc.function_name(), msg.data());
     A3_PANIC("must()");
 }
+} // namespace error
 
-} // namespace sc::lib::error
+std::ostream& operator<<(std::ostream& stream, Error const& err) { return err.display(stream); }
+
+} // namespace sc::lib

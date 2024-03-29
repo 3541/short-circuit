@@ -19,8 +19,8 @@ module;
 #include <sys/resource.h>
 #include <sys/utsname.h>
 
-#include "a3/log.h"
-#include "a3/util.h"
+#include <a3/log.h>
+#include <a3/util.h>
 
 module sc.io.impl.uring.init;
 

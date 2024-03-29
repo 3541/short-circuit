@@ -73,9 +73,9 @@ std::expected<std::pair<Socket, int>, lib::WithContext<Interface::Error>> IoTest
 }
 
 TEST_F(IoTest, nop) {
-    auto const result = m_victim.run(m_victim.nop());
+    auto const result = m_victim.run(m_victim.nop(42));
 
-    EXPECT_THAT(result, IsTrue());
+    EXPECT_THAT(result, Eq(42));
 }
 
 TEST_F(IoTest, socket_open_close) {
@@ -131,6 +131,19 @@ TEST_F(IoTest, socket_send) {
     auto const                   len = lib::error::must(::recv(cfd, buf.data(), buf.size(), 0));
 
     EXPECT_THAT((std::string_view{buf.data(), len}), Eq(MSG));
+}
+
+TEST_F(IoTest, multiple_resume) {
+    m_victim.run([&]() -> co::Future<> {
+        auto first  = m_victim.nop(1);
+        auto second = m_victim.nop(2);
+
+        auto const res = co_await std::move(second);
+        auto const res2 = co_await std::move(first);
+
+        EXPECT_THAT(res, Eq(2));
+        EXPECT_THAT(res2, Eq(1));
+    }());
 }
 
 } // namespace sc::io::test

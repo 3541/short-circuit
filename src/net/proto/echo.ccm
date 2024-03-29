@@ -1,0 +1,25 @@
+/*
+ * ECHO — Echo protocol
+ *
+ * Copyright (c) 2024, Alex O'Brien <3541@3541.website>
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
+ * the MPL was not distributed with this file, you can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+export module sc.net.proto.echo;
+
+import sc.co.future;
+import sc.net.transport;
+
+export namespace sc::net {
+
+template <Transport T>
+struct Echo {
+public:
+    explicit Echo(T::Socket);
+
+    co::Future<> handle() noexcept;
+};
+
+}

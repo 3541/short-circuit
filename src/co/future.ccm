@@ -35,12 +35,13 @@ public:
 
 template <>
 struct PromiseBase<void> {
-    void return_void() noexcept;
+    void return_void() noexcept {}
 };
 
 export template <typename T = void>
 struct Future {
     A3_NO_COPY(Future);
+    A3_DEFAULT_MOVE(Future);
 
 private:
     struct Promise;
@@ -53,6 +54,7 @@ public:
     explicit Future(std::coroutine_handle<Promise>);
 
     auto operator co_await() && noexcept;
+    auto operator co_await() const& = delete;
 
     bool done() const noexcept;
     T    take() && noexcept;
@@ -118,10 +120,15 @@ auto Future<T>::operator co_await() && noexcept {
 
         T await_resume() noexcept {
             assert(m_handle.done());
-            auto result = m_handle.promise().take();
-            m_handle.destroy();
 
-            return result;
+            if constexpr (!std::same_as<T, void>) {
+                auto result = m_handle.promise().take();
+                m_handle.destroy();
+
+                return result;
+            } else {
+                m_handle.destroy();
+            }
         }
     };
 

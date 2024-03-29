@@ -1,0 +1,45 @@
+/*
+ * SERVER
+ *
+ * Copyright (c) 2024, Alex O'Brien <3541@3541.website>
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
+ * the MPL was not distributed with this file, you can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+module;
+
+#include <expected>
+#include <memory>
+#include <vector>
+
+export module sc.net.server;
+
+import sc.co.future;
+import sc.io.interface;
+import sc.net.listen;
+import sc.net.listen.impl;
+import sc.net.proto;
+import sc.net.transport;
+
+export namespace sc::net {
+
+struct Server {
+private:
+    std::vector<std::unique_ptr<Listener>> m_listeners;
+
+public:
+    template <template <typename> typename P, Transport T>
+        requires Protocol<P<T>, T>
+    void listen(co::Future<std::expected<T, typename T::Error>>);
+
+    co::Future<> run(io::Interface&);
+};
+
+template <template <typename> typename P, Transport T>
+    requires Protocol<P<T>, T>
+void Server::listen(co::Future<std::expected<T, typename T::Error>> f) {
+    m_listeners.push_back(std::make_unique<ListenerImpl<T, P<T>>>(std::move(f)));
+}
+
+} // namespace sc::net

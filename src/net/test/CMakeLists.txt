@@ -1,0 +1,5 @@
+add_executable(test_net tcp.cc)
+sc_target(test_net)
+target_link_libraries(test_net PRIVATE gmock_main net)
+gtest_discover_tests(test_net)
+add_dependencies(check test_net)

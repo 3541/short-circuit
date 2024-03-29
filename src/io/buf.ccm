@@ -21,7 +21,7 @@ export module sc.io.buf;
 
 export namespace sc::io {
 
-struct Buf {
+struct Buf final {
     A3_NO_COPY(Buf);
 
 public:

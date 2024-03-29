@@ -41,12 +41,12 @@
         gcc14 = pkgsGcc14.wrapCC ((pkgsGcc14.gcc_latest.cc.override {
           majorMinorVersion = "14";
         }).overrideAttrs (prev: {
-          version = "14.0.0-20240302";
+          version = "14.0.0-20240325";
 
           src = pkgs.fetchgit {
             url = "https://gcc.gnu.org/git/gcc.git";
-            rev = "306a4c3223533d930521e80d5c455d379b0f48b5";
-            sha256 = "sha256-PCIXM1YAmnmrDhPPvn/1Gig5+6UvLifeE+PxXFMl2AE=";
+            rev = "8651991fe2ea90a7276e91673b15b5c3865f14d7";
+            sha256 = "sha256-oNrK1ZkLLP151RoFBpy94uqDuCz1qtjUS6dSoYRwdxE=";
           };
         }));
       in rec {

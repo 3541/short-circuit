@@ -1,0 +1,31 @@
+/*
+ * PROTOCOL -- Top-level application protocol interface.
+ *
+ * Copyright (c) 2024, Alex O'Brien <3541@3541.website>
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
+ * the MPL was not distributed with this file, you can obtain one at http://mozilla.org/MPL/2.0/.
+ *
+ * Protocols are templated by the transport. If a protocol is bound to specifics of the transport,
+ * it can impose constraints on that template parameter.
+ */
+
+module;
+
+#include <concepts>
+
+export module sc.net.proto;
+
+import sc.co.future;
+import sc.net.transport;
+
+export namespace sc::net {
+
+template <typename P, typename T>
+concept Protocol = Transport<T> && requires(P protocol, T::Socket socket) {
+    { P{std::move(socket)} };
+
+    { protocol.handle() } -> std::same_as<co::Future<>>;
+};
+
+} // namespace sc::net

@@ -1,0 +1,63 @@
+/*
+ * LISTENER — Concrete listener implementation.
+ *
+ * Copyright (c) 2024, Alex O'Brien <3541@3541.website>
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
+ * the MPL was not distributed with this file, you can obtain one at http://mozilla.org/MPL/2.0/.
+ *
+ * Glue between a transport protocol and application protocol. Listens for incoming requests and
+ * instantiates a connection instance.
+ */
+
+module;
+
+#include <coroutine>
+#include <expected>
+#include <vector>
+
+#include "sc/lib/try.hh"
+
+export module sc.net.listen.impl;
+
+import sc.co.future;
+import sc.io.interface;
+import sc.lib.error;
+import sc.lib.nonnull;
+import sc.net.listen;
+import sc.net.proto;
+import sc.net.transport;
+
+namespace sc::net {
+
+export template <Transport T, Protocol<T> P>
+struct ListenerImpl final : public Listener {
+private:
+    co::Future<std::expected<T, typename T::Error>> m_listen_socket;
+    std::vector<P>                                  m_sockets;
+
+public:
+    explicit ListenerImpl(co::Future<std::expected<T, typename T::Error>>) noexcept;
+
+    co::Future<std::expected<void, lib::Box<lib::Error>>> operator()(io::Interface&) && final;
+};
+
+template <Transport T, Protocol<T> P>
+ListenerImpl<T, P>::ListenerImpl(co::Future<std::expected<T, typename T::Error>> f) noexcept :
+    m_listen_socket{std::move(f)} {}
+
+template <Transport T, Protocol<T> P>
+co::Future<std::expected<void, lib::Box<lib::Error>>>
+ListenerImpl<T, P>::operator()(io::Interface& io) && {
+    auto transport =
+        SC_CO_TRY(co_await std::move(m_listen_socket), "Failed to establish listening socket.");
+
+    auto s = transport.accept(io);
+    while (true) {
+        m_sockets.emplace_back(SC_CO_TRY(co_await s));
+    }
+
+    co_return {};
+}
+
+} // namespace sc::net

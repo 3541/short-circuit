@@ -9,20 +9,24 @@
 
 module;
 
-#include <system_error>
 #include <iosfwd>
+#include <system_error>
 
 export module sc.io.error;
 
+import sc.lib.error;
+
 export namespace sc::io {
 
-struct RequestFailed {
+struct RequestFailed : public lib::ErrorBase<RequestFailed> {
+private:
     std::error_code m_reason;
 
+public:
     explicit RequestFailed(std::error_code);
     static RequestFailed from_errno() noexcept;
 
-    friend std::ostream& operator<<(std::ostream&, RequestFailed const&);
+    std::ostream& display(std::ostream&) const final;
 };
 
 } // namespace sc::io

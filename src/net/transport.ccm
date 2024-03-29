@@ -1,0 +1,42 @@
+/*
+ * TRANSPORT — Top-level transport protocol interface.
+ *
+ * Copyright (c) 2024, Alex O'Brien <3541@3541.website>
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of
+ * the MPL was not distributed with this file, you can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+module;
+
+#include <concepts>
+#include <expected>
+
+export module sc.net.transport;
+
+import sc.co.future;
+import sc.co.generator;
+import sc.io.buf;
+import sc.io.interface;
+
+export namespace sc::net {
+
+template <typename T>
+concept TransportSocket = requires(T socket, io::Interface& i) {
+    typename T::Error;
+
+    { socket.recv(i) } -> std::same_as<co::Future<std::expected<io::Buf, typename T::Error>>>;
+};
+
+template <typename T>
+concept Transport = requires(T transport, io::Interface& i) {
+    typename T::Socket;
+    typename T::Error;
+    requires TransportSocket<typename T::Socket>;
+
+    {
+        transport.accept(i)
+    } -> std::same_as<co::Generator<std::expected<typename T::Socket, typename T::Error>>>;
+};
+
+} // namespace sc::net

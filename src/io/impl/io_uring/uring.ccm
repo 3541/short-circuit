@@ -15,7 +15,6 @@ module;
 #include <iosfwd>
 #include <span>
 #include <utility>
-#include <variant>
 
 #include <liburing.h>
 
@@ -32,6 +31,7 @@ import sc.io.error;
 import sc.io.file;
 import sc.io.impl.uring.buf;
 import sc.io.impl.uring.sqe;
+import sc.lib.error;
 
 export namespace sc::io::impl::uring {
 
@@ -60,21 +60,21 @@ public:
     struct Errors {
         using RequestFailed = RequestFailed;
 
-        struct RingFull {
-            friend std::ostream& operator<<(std::ostream&, RingFull);
+        struct RingFull : public lib::ErrorBase<RingFull> {
+            std::ostream& display(std::ostream&) const final;
         };
 
-        struct OutOfBuffers {
-            friend std::ostream& operator<<(std::ostream&, OutOfBuffers);
+        struct OutOfBuffers : public lib::ErrorBase<OutOfBuffers> {
+            std::ostream& display(std::ostream&) const final;
         };
     };
 
-    using Error = std::variant<Errors::RingFull, Errors::RequestFailed, Errors::OutOfBuffers>;
+    using Error = lib::Errors<Errors::RingFull, Errors::RequestFailed, Errors::OutOfBuffers>;
 
     explicit Uring(unsigned entries = config::URING_ENTRIES) noexcept;
     ~Uring();
 
-    co::Future<std::expected<void, Error>> nop() noexcept;
+    co::Future<std::expected<std::uint64_t, Error>> nop(std::uint64_t id) noexcept;
 
     co::Future<std::expected<Socket, Error>>      socket() noexcept;
     co::Generator<std::expected<Socket, Error>>   accept(SocketRef) noexcept;
