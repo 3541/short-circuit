@@ -9,16 +9,21 @@
 
 module;
 
+#include <cassert>
 #include <cerrno>
 #include <coroutine>
 #include <expected>
+#include <limits>
 #include <system_error>
 #include <type_traits>
 #include <utility>
 
+#include <fcntl.h>
 #include <poll.h>
 #include <sys/socket.h>
 #include <unistd.h>
+
+#include <a3/shim/accept.h>
 
 #include "sc/lib/try.hh"
 
@@ -62,18 +67,25 @@ Poll::wait_for(FileRef file, Pollable::Event event, auto const& attempt)
     };
 }
 
-co::Nop<std::expected<void, Poll::Error>> Poll::nop() noexcept { return {}; }
+co::Nop<std::expected<std::uint64_t, Poll::Error>> Poll::nop(std::uint64_t id) noexcept {
+    return id;
+}
 
 co::Nop<std::expected<Socket, Poll::Errors::RequestFailed>> Poll::socket() noexcept {
-    return Socket{
-        SC_TRY(lib::error::sys(::socket(AF_INET6, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0)))};
+    Socket ret{SC_TRY(lib::error::sys(::socket(AF_INET6, SOCK_STREAM, 0)))};
+
+    auto const flags = ::fcntl(ret, F_GETFL);
+    lib::error::must(::fcntl(ret, F_SETFL, flags | O_NONBLOCK | O_CLOEXEC));
+
+    return ret;
 }
 
 co::Generator<std::expected<Socket, Poll::Error>> Poll::accept(SocketRef socket) noexcept {
     while (true) {
         auto const res =
             SC_CO_GEN_TRY(co_await wait_for(socket, Pollable::Event::Read, [socket]() noexcept {
-                return ::accept4(socket, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC);
+                return ::a3_shim_accept(socket, nullptr, nullptr,
+                                        A3_SOCK_NONBLOCK | A3_SOCK_CLOEXEC);
             }));
 
         co_yield Socket{static_cast<Socket::Descriptor>(res)};
@@ -107,7 +119,9 @@ std::expected<void, Poll::Errors::RequestFailed> Poll::close(File::Descriptor fi
 void Poll::pump(bool wait) noexcept {
     std::ranges::swap(m_waiting, m_handling);
 
-    lib::error::must(::poll(m_handling.data<pollfd>(), m_handling.len(), wait ? -1 : 0));
+    assert(m_handling.len() <= std::numeric_limits<::nfds_t>::max());
+    lib::error::must(
+        ::poll(m_handling.data<pollfd>(), static_cast<::nfds_t>(m_handling.len()), wait ? -1 : 0));
 
     for (auto&& [pollable, pollfd] : m_handling) {
         if (!pollfd.revents) {

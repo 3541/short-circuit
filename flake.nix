@@ -59,10 +59,10 @@
                 version = "0.1.0-alpha";
                 src = ./.;
 
-                buildInputs = with pkgs; [
-                  liburing
-                  a3.packages.${system}."a3/clang/${buildType}"
-                ];
+                buildInputs = with pkgs;
+                  [ a3.packages.${system}."a3/clang/${buildType}" ]
+                  ++ pkgs.lib.optional
+                  (pkgs.lib.strings.hasSuffix "linux" system) liburing;
                 nativeBuildInputs = with pkgs;
                   [ compiler cmake ninja pkg-config ] ++ extra;
 
@@ -106,38 +106,40 @@
         devShells = let
           s = build:
             pkgs.mkShell {
-              packages = with pkgs; [
-                gdb
-                rr
-                llvm.libllvm
-                (pkgs.clang-tools_17.override { enableLibcxx = true; })
-                moreutils
-                (let unwrapped = include-what-you-use;
-                in stdenv.mkDerivation {
-                  pname = "include-what-you-use";
-                  version = lib.getVersion unwrapped;
+              packages = with pkgs;
+                [
+                  llvm.libllvm
+                  (pkgs.clang-tools_17.override { enableLibcxx = true; })
+                  moreutils
+                  (let unwrapped = include-what-you-use;
+                  in stdenv.mkDerivation {
+                    pname = "include-what-you-use";
+                    version = lib.getVersion unwrapped;
 
-                  dontUnpack = true;
+                    dontUnpack = true;
 
-                  clang = llvm.libcxxClang;
-                  inherit unwrapped;
+                    clang = llvm.libcxxClang;
+                    inherit unwrapped;
 
-                  installPhase = ''
-                    runHook preInstall
+                    installPhase = ''
+                      runHook preInstall
 
-                    mkdir -p $out/bin
-                    substituteAll ${./nix-wrapper} $out/bin/include-what-you-use
-                    chmod +x $out/bin/include-what-you-use
+                      mkdir -p $out/bin
+                      substituteAll ${
+                        ./nix-wrapper
+                      } $out/bin/include-what-you-use
+                      chmod +x $out/bin/include-what-you-use
 
-                    cp ${unwrapped}/bin/iwyu_tool.py $out/bin/iwyu_tool.py
-                    sed -i \
-                        "s,executable_name = '.*\$,executable_name = '$out/bin/include-what-you-use'," \
-                        $out/bin/iwyu_tool.py
+                      cp ${unwrapped}/bin/iwyu_tool.py $out/bin/iwyu_tool.py
+                      sed -i \
+                          "s,executable_name = '.*\$,executable_name = '$out/bin/include-what-you-use'," \
+                          $out/bin/iwyu_tool.py
 
-                    runHook postInstall
-                  '';
-                })
-              ];
+                      runHook postInstall
+                    '';
+                  })
+                ] ++ pkgs.lib.optionals
+                (!pkgs.lib.strings.hasSuffix "darwin" system) [ gdb rr ];
 
               inputsFrom = [ build ];
 

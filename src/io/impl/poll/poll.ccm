@@ -9,9 +9,9 @@
 
 module;
 
+#include <cstdint>
 #include <expected>
 #include <span>
-#include <system_error>
 #include <type_traits>
 #include <variant>
 
@@ -56,7 +56,7 @@ private:
 public:
     Poll();
 
-    co::Nop<std::expected<void, Error>> nop() noexcept;
+    co::Nop<std::expected<std::uint64_t, Error>> nop(std::uint64_t id) noexcept;
 
     co::Nop<std::expected<Socket, Errors::RequestFailed>> socket() noexcept;
     co::Generator<std::expected<Socket, Error>>           accept(SocketRef) noexcept;
