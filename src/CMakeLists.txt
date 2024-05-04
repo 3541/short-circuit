@@ -14,6 +14,7 @@ function(sc_target target)
     target_disable_rtti("${target}")
     target_add_flag_cxx("${target}" "fdiagnostics-color=always" FALSE FALSE)
     target_add_flag_cxx("${target}" "Wno-shadow" FALSE FALSE)
+    target_add_flag_cxx("${target}" "Wno-missing-field-initializers" FALSE FALSE)
 
     if (CMAKE_CXX_COMPILER_ID STREQUAL GNU)
         target_add_flag_cxx("${target}" "fno-module-lazy" FALSE FALSE)

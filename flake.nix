@@ -41,13 +41,15 @@
         gcc14 = pkgsGcc14.wrapCC ((pkgsGcc14.gcc_latest.cc.override {
           majorMinorVersion = "14";
         }).overrideAttrs (prev: {
-          version = "14.0.0-20240325";
+          version = "14.0.0-20240427";
 
           src = pkgs.fetchgit {
             url = "https://gcc.gnu.org/git/gcc.git";
-            rev = "8651991fe2ea90a7276e91673b15b5c3865f14d7";
-            sha256 = "sha256-oNrK1ZkLLP151RoFBpy94uqDuCz1qtjUS6dSoYRwdxE=";
+            rev = "140124ad54eef88ca87909f63aedc8aaeacefc65";
+            sha256 = "sha256-9sD60vMwVPrV1ZqhavyXe/eYSBZO142deHmtuttTgBU=";
           };
+
+          patches = prev.patches ++ [ ./workaround.patch ];
         }));
       in rec {
         packages = utils.lib.flattenTree {

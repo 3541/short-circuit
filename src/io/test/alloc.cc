@@ -3,7 +3,6 @@
 
 #include <gmock/gmock.h>
 
-import sc.io.alloc;
 import sc.io.buf;
 
 namespace sc::io::test {

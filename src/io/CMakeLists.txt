@@ -1,8 +1,8 @@
-add_library(io_lib STATIC addr.cc alloc.cc buf.cc error.cc file.cc)
+add_library(io_lib STATIC addr.cc buf.cc error.cc file.cc)
 sc_target(io_lib)
 target_sources(
     io_lib PUBLIC FILE_SET file TYPE CXX_MODULES
-    FILES addr.ccm alloc.ccm buf.ccm close.ccm error.ccm file.ccm owner.ccm
+    FILES addr.ccm buf.ccm close.ccm error.ccm file.ccm owner.ccm
 )
 target_link_libraries(io_lib PRIVATE config lib)
 

@@ -53,6 +53,10 @@ struct Result {
     std::expected<std::uint32_t, RequestFailed> result() const noexcept;
 };
 
+export template <typename C>
+    requires std::is_nothrow_invocable_r_v<io_uring_sqe*, C>
+struct Sqe;
+
 struct SingleCqe final : public Cqe {
 private:
     std::coroutine_handle<> m_handle;

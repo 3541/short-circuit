@@ -22,7 +22,7 @@ module;
 
 module sc.io.impl.uring;
 
-import sc.io.alloc;
+import sc.io.buf;
 import sc.io.impl.uring.init;
 import sc.io.impl.uring.sqe;
 import sc.lib.error;

@@ -20,7 +20,6 @@ module;
 module sc.io.impl.uring.buf;
 
 import sc.config;
-import sc.io.alloc;
 import sc.io.buf;
 import sc.lib.cast;
 

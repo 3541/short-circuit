@@ -30,7 +30,7 @@ module;
 module sc.io.impl.poll;
 
 import sc.co.future;
-import sc.io.alloc;
+import sc.io.buf;
 import sc.io.file;
 import sc.lib.bind;
 import sc.lib.error;

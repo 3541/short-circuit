@@ -18,7 +18,6 @@ module;
 
 export module sc.io.impl.uring.buf;
 
-import sc.io.alloc;
 import sc.io.buf;
 
 export namespace sc::io::impl::uring {
