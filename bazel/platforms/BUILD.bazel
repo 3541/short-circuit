@@ -1,0 +1,25 @@
+package(default_visibility = ["//visibility:public"])
+
+platform(
+    name = "host_gcc",
+    constraint_values = ["@a3//bazel/compiler:gcc"],
+    parents = ["@rules_nixpkgs_core//platforms:host"],
+)
+
+platform(
+    name = "host_clang",
+    constraint_values = ["@a3//bazel/compiler:clang"],
+    parents = ["@rules_nixpkgs_core//platforms:host"],
+)
+
+platform(
+    name = "host_system_gcc",
+    constraint_values = ["@a3//bazel/compiler:gcc"],
+    parents = ["@platforms//host"],
+)
+
+platform(
+    name = "host_system_clang",
+    constraint_values = ["@a3//bazel/compiler:clang"],
+    parents = ["@platforms//host"],
+)

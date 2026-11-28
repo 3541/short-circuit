@@ -1,0 +1,4 @@
+[submodule "boilerplate"]
+	path = boilerplate
+	url = https://github.com/3541/boilerplate.git
+	branch = trunk

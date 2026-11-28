@@ -1,0 +1,7 @@
+load("//bazel:cc.bzl", "sc_cc_test")
+
+sc_cc_test(
+    name = "nop",
+    size = "small",
+    srcs = ["nop.c"],
+)

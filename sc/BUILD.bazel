@@ -1,0 +1,7 @@
+load("//bazel:cc.bzl", "sc_cc_binary")
+
+sc_cc_binary(
+    name = "sc",
+    srcs = ["main.c"],
+    deps = ["@a3//a3:log"],
+)

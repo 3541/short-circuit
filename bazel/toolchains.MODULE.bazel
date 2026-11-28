@@ -1,0 +1,39 @@
+_RULES_NIXPKGS_VERSION = "0.14.1"
+
+bazel_dep(name = "rules_nixpkgs_core", version = _RULES_NIXPKGS_VERSION)
+
+nix_repo = use_extension("@rules_nixpkgs_core//extensions:repository.bzl", "nix_repo")
+nix_repo.file(
+    name = "nixpkgs",
+    file = "//nix:nixpkgs.nix",
+    file_deps = [
+        "//nix:sources.json",
+        "//nix:sources.nix",
+    ],
+)
+use_repo(nix_repo, "nixpkgs")
+
+bazel_dep(name = "rules_nixpkgs_cc")
+archive_override(
+    module_name = "rules_nixpkgs_cc",
+    integrity = "sha256-VAJWiTZyBbg1GYZ35obYIItXC/2E5ocmhK5ld0dnO5c=",
+    patch_args = ["-p3"],
+    patches = [
+        "//bazel:nix_cc_extra_constraints.patch",
+        "//bazel:nix_cc_no_gold.patch",
+    ],
+    strip_prefix = "rules_nixpkgs-{}/toolchains/cc".format(_RULES_NIXPKGS_VERSION),
+    urls = ["https://github.com/tweag/rules_nixpkgs/releases/download/v{version}/rules_nixpkgs-{version}.tar.gz".format(version = _RULES_NIXPKGS_VERSION)],
+)
+
+nix_cc_configure = use_extension("//bazel:nixpkgs_cc_extension.bzl", "nix_cc_configure")
+use_repo(nix_cc_configure, "nix_cc_gcc")
+use_repo(nix_cc_configure, "nix_cc_gcc_toolchains")
+use_repo(nix_cc_configure, "nix_cc_gcc_info")
+use_repo(nix_cc_configure, "nix_cc_clang")
+use_repo(nix_cc_configure, "nix_cc_clang_toolchains")
+use_repo(nix_cc_configure, "nix_cc_clang_info")
+
+register_toolchains("@nix_cc_gcc_toolchains//:all")
+
+register_toolchains("@nix_cc_clang_toolchains//:all")

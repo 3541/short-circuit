@@ -1,0 +1,20 @@
+diff --git a/toolchains/cc/cc.nix b/toolchains/cc/cc.nix
+--- a/toolchains/cc/cc.nix
++++ b/toolchains/cc/cc.nix
+@@ -244,7 +244,6 @@
+     )
+     LINK_FLAGS=(
+       $(
+-        if [[ -x ${cc}/bin/ld.gold ]]; then echo -fuse-ld=gold; fi
+         add_linker_option_if_supported -Wl,-no-as-needed -no-as-needed
+         add_linker_option_if_supported -Wl,-z,relro,-z,now -z
+       )
+@@ -319,7 +318,7 @@
+     )
+     SUPPORTS_START_END_LIB=(
+       $(
+-        if [[ -x ${cc}/bin/ld.gold ]]; then echo True; else echo False; fi
++        echo False
+       )
+     )
+     IS_CLANG=(

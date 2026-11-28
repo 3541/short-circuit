@@ -1,0 +1,7 @@
+.cache
+.direnv
+.envrc
+result
+/bazel-*
+/compile_commands.json
+/external

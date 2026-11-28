@@ -1,0 +1,19 @@
+name: Build and test
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+jobs:
+  bazel:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: samueldr/lix-gha-installer-action@8dc19fbd6451fa106a68ecb2dafeeeb90dff3a29
+      - name: Build and test
+        run: nix-shell --command "bazel test --config=${{ matrix.config }} --config=san //..."
