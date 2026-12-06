@@ -20,7 +20,9 @@ archive_override(
     patch_args = ["-p3"],
     patches = [
         "//bazel:nix_cc_extra_constraints.patch",
+        "//bazel:nix_cc_darwin_libstdc++.patch",
         "//bazel:nix_cc_no_gold.patch",
+        "//bazel:nix_cc_depfile_entries.patch",
     ],
     strip_prefix = "rules_nixpkgs-{}/toolchains/cc".format(_RULES_NIXPKGS_VERSION),
     urls = ["https://github.com/tweag/rules_nixpkgs/releases/download/v{version}/rules_nixpkgs-{version}.tar.gz".format(version = _RULES_NIXPKGS_VERSION)],

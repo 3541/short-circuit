@@ -1,0 +1,15 @@
+diff --git a/toolchains/cc/cc.nix b/toolchains/cc/cc.nix
+--- a/toolchains/cc/cc.nix
++++ b/toolchains/cc/cc.nix
+@@ -200,6 +200,11 @@
+           echo "$resource_dir/share"
+         fi
+       fi
++      ${if cc.isClang then ''
++        $cc -### -x c -c /dev/null 2>&1 \
++          | tr ' ' '\n' \
++          | sed -n 's/^"-fdepfile-entry=\(.*\)"$/\1/p'
++      '' else ""}
+       include_dirs_for c
+       include_dirs_for c++
+       if is_compiler_option_supported -fno-canonical-system-headers; then
