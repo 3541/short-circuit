@@ -22,3 +22,12 @@ git_override(
     # * https://github.com/hedronvision/bazel-compile-commands-extractor/pull/276
     remote = "https://github.com/3541/bazel-compile-commands-extractor.git",
 )
+
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+http_archive(
+    name = "libucontext",
+    build_file = "//third_party:libucontext.BUILD.bazel",
+    integrity = "sha256-kjA5cye79YDgTJRW0VCemvGVmcf23sp/dZaezm6dWY4=",
+    strip_prefix = "libucontext-libucontext-1.5.2",
+    urls = ["https://github.com/kaniini/libucontext/archive/refs/tags/libucontext-1.5.2.tar.gz"],
+)

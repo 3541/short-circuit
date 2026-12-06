@@ -1,0 +1,46 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+_ARCHITECTURES = {
+    "aarch64": "@platforms//cpu:aarch64",
+    "x86_64": "@platforms//cpu:x86_64",
+}
+
+_ARCH_SRCS = [
+    "defs.h",
+    "getcontext.S",
+    "makecontext.c",
+    "setcontext.S",
+    "swapcontext.S",
+    "trampoline.c",
+]
+
+cc_library(
+    name = "common",
+    hdrs = ["arch/common/common-defs.h"],
+    includes = ["arch/common"],
+    textual_hdrs = ["arch/common/common-trampoline.c"],
+)
+
+cc_library(
+    name = "libucontext",
+    srcs = select({constraint: glob(
+        ["arch/{}/*.{}".format(arch, type) for type in [
+            "c",
+            "h",
+            "S",
+        ]],
+    ) for arch, constraint in _ARCHITECTURES.items()}),
+    hdrs = select({constraint: glob([
+        "include/**/*.h",
+        "arch/{}/include/**/*.h".format(arch),
+    ]) for arch, constraint in _ARCHITECTURES.items()}),
+    copts = select({
+        "@platforms//os:macos": [],
+        "//conditions:default": ["-Wa,--noexecstack"],
+    }),
+    implementation_deps = ["common"],
+    includes = ["include"] + select({constraint: ["arch/{}/include".format(arch)] for arch, constraint in _ARCHITECTURES.items()}),
+    local_defines = ["FREESTANDING"],
+    visibility = ["//visibility:public"],
+    conlyopts = ["-std=gnu11"]
+)
